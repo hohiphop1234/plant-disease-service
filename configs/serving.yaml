@@ -1,0 +1,8 @@
+model_path: artifacts/model.onnx
+labels_path: artifacts/labels.json
+model_version: "0.1.0"
+image_size: 224
+max_upload_bytes: 5242880   # 5 MB
+ood:
+  method: energy        # msp | energy
+  threshold: null       # chosen in week 8 (keep ~95% of PlantVillage); null = disabled

@@ -1,0 +1,20 @@
+seed: 42
+data:
+  plantvillage_dir: data/plantvillage   # ImageFolder: train/ val/ test/
+  plantdoc_dir: data/plantdoc           # ImageFolder, same class names
+  image_size: 224
+  batch_size: 32
+  num_workers: 4
+model:
+  name: resnet18
+  pretrained: true
+  num_classes: 38
+train:
+  epochs: 10
+  lr: 0.001
+  weight_decay: 0.0001
+  device: auto
+mlflow:
+  tracking_uri: mlruns
+  experiment: plant-disease
+output_dir: artifacts
