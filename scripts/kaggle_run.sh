@@ -11,7 +11,7 @@ if [ -z "$PV_SRC" ]; then
   PV_SRC=$(find /kaggle/input -maxdepth 4 -type d -name color 2>/dev/null | head -n1 || true)
 fi
 if [ -z "$PV_SRC" ]; then
-  git clone --depth 1 --filter=blob:none --sparse https://github.com/spMohanty/PlantVillage-Dataset /tmp/pv
+  [ -d /tmp/pv ] || git clone --depth 1 --filter=blob:none --sparse https://github.com/spMohanty/PlantVillage-Dataset /tmp/pv
   git -C /tmp/pv sparse-checkout set raw/color
   PV_SRC=/tmp/pv/raw/color
 fi
@@ -26,5 +26,5 @@ python -m src.training.train --config "${CONFIG:-configs/train_kaggle.yaml}"
 OUT=/kaggle/working/outputs
 mkdir -p "$OUT"
 cp artifacts/model.pt artifacts/labels.json artifacts/results.md artifacts/results.json "$OUT"/
-(cd . && zip -qr "$OUT/mlruns.zip" mlruns)
+zip -qr "$OUT/mlflow.zip" mlflow.db mlruns
 cat "$OUT/results.md"

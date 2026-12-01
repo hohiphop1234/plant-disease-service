@@ -16,6 +16,6 @@ train:
   weight_decay: 0.0001
   device: auto
 mlflow:
-  tracking_uri: mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment: plant-disease
 output_dir: artifacts

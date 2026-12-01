@@ -8,3 +8,4 @@ mlruns/
 /artifacts/
 *.onnx
 *.pt
+mlflow.db
