@@ -1,6 +1,6 @@
 # Plant Disease Service
 
-![CI](https://github.com/<user>/plant-disease-service/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/ci.yml/badge.svg)
 
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
