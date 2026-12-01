@@ -1,0 +1,21 @@
+# Same as train.yaml, tuned for a Kaggle GPU notebook (T4/P100).
+seed: 42
+data:
+  plantvillage_dir: data/plantvillage
+  plantdoc_dir: data/plantdoc
+  image_size: 224
+  batch_size: 64
+  num_workers: 4
+model:
+  name: resnet18
+  pretrained: true
+  num_classes: 38
+train:
+  epochs: 5
+  lr: 0.001
+  weight_decay: 0.0001
+  device: auto
+mlflow:
+  tracking_uri: mlruns
+  experiment: plant-disease
+output_dir: artifacts
