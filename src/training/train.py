@@ -9,7 +9,7 @@ import torch.nn as nn
 from src.config import load_config
 from src.data.dataset import make_loader
 from src.models.classifier import build_model
-from src.training.evaluate import evaluate_all, to_markdown
+from src.training.evaluate import evaluate_all, log_results, save_results
 from src.training.utils import get_device, set_seed
 
 
@@ -47,15 +47,15 @@ def main(config_path: str) -> None:
             print(f"epoch {epoch + 1}/{t['epochs']} loss={total / n:.4f}")
 
         results = evaluate_all(model, cfg, device)
-        for ds, metrics in results.items():
-            for k, v in metrics.items():
-                mlflow.log_metric(f"{ds}_{k}", v)
+        log_results(results)
         torch.save(model.state_dict(), out / "model.pt")
         classes = train_loader.dataset.classes
         (out / "labels.json").write_text(json.dumps(classes, ensure_ascii=False), encoding="utf-8")
-        (out / "results.md").write_text(to_markdown(results), encoding="utf-8")
+        table = save_results(results, out)
         mlflow.log_artifacts(str(out))
-        print(to_markdown(results))
+        mlflow.log_artifact(config_path)
+        mlflow.pytorch.log_model(model, "model")
+        print(table)
 
 
 if __name__ == "__main__":
