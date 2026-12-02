@@ -17,7 +17,8 @@ class Predictor(Protocol):
 
 
 def preprocess(image: Image.Image, size: int) -> np.ndarray:
-    img = image.convert("RGB").resize((size, size))
+    # BILINEAR matches torchvision.transforms.Resize on PIL images used in training.
+    img = image.convert("RGB").resize((size, size), Image.BILINEAR)
     arr = (np.asarray(img, dtype=np.float32) / 255.0 - MEAN) / STD
     return arr.transpose(2, 0, 1)[None].astype(np.float32)
 
