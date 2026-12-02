@@ -13,10 +13,10 @@ but collapses on PlantDoc (real field photos) for the same classes:
 
 | Dataset | N | Accuracy | Macro-F1 |
 |---|---|---|---|
-| PlantVillage test | 5459 | 0.9245 | 0.9117 |
-| PlantDoc (field) | 236 | 0.1356 | 0.0858 |
+| PlantVillage test | 5459 | 0.9987 | 0.9981 |
+| PlantDoc (field) | 236 | 0.1949 | 0.1407 |
 
-Baseline ResNet18, 5 epochs; details in [reports/week2/results.md](reports/week2/results.md).
+ResNet18, 8 epochs, cosine LR, best checkpoint on PlantVillage val; details in [reports/week2/results.md](reports/week2/results.md).
 
 ## 2. Architecture
 _TBD (week 11)._
