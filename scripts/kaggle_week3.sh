@@ -16,9 +16,9 @@ bash scripts/kaggle_data.sh
 pip install -q onnx onnxruntime onnxscript
 
 mkdir -p artifacts
-python scripts/export_onnx.py --weights "$MODEL_PT" --out artifacts/model.onnx
-python scripts/quantize_onnx.py --model artifacts/model.onnx --out artifacts/model.int8.onnx
-python scripts/compare_runtimes.py --weights "$MODEL_PT" \
+python -m scripts.export_onnx --weights "$MODEL_PT" --out artifacts/model.onnx
+python -m scripts.quantize_onnx --model artifacts/model.onnx --out artifacts/model.int8.onnx
+python -m scripts.compare_runtimes --weights "$MODEL_PT" \
   --onnx artifacts/model.onnx --onnx-int8 artifacts/model.int8.onnx --out reports/week3
 
 OUT=/kaggle/working/outputs
