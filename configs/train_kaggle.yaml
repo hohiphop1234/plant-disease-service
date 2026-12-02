@@ -11,9 +11,11 @@ model:
   pretrained: true
   num_classes: 38
 train:
-  epochs: 5
-  lr: 0.001
+  epochs: 8
+  lr: 0.0003
   weight_decay: 0.0001
+  scheduler: cosine
+  label_smoothing: 0.0
   device: auto
 mlflow:
   tracking_uri: sqlite:///mlflow.db
