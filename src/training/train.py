@@ -54,7 +54,6 @@ def main(config_path: str) -> None:
         table = save_results(results, out)
         mlflow.log_artifacts(str(out))
         mlflow.log_artifact(config_path)
-        mlflow.pytorch.log_model(model, "model")
         print(table)
 
 
