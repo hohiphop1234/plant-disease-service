@@ -40,6 +40,36 @@ def test_model_info(client):
     body = client.get("/model-info").json()
     assert body["model_version"] == "test"
     assert body["num_classes"] == 3
+    assert body["max_upload_bytes"] == CFG["max_upload_bytes"]
+
+
+def test_predict_unsupported_format(client):
+    buf = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(buf, format="BMP")
+    r = client.post("/predict", files={"file": ("a.bmp", buf.getvalue(), "image/bmp")})
+    assert r.status_code == 415
+
+
+def test_predict_too_many_pixels():
+    c = TestClient(create_app(FakePredictor(), {**CFG, "max_image_pixels": 100}))
+    r = c.post("/predict", files={"file": ("a.png", png_bytes((20, 20)), "image/png")})
+    assert r.status_code == 413
+
+
+def test_predict_empty_file(client):
+    r = client.post("/predict", files={"file": ("a.png", b"", "image/png")})
+    assert r.status_code == 400
+
+
+def test_predict_missing_file(client):
+    assert client.post("/predict").status_code == 422
+
+
+def test_top3_sorted_and_probabilities(client):
+    body = client.post("/predict", files={"file": ("a.png", png_bytes(), "image/png")}).json()
+    confs = [t["confidence"] for t in body["top3"]]
+    assert confs == sorted(confs, reverse=True)
+    assert body["confidence"] == confs[0]
 
 
 def test_predict_valid_image(client):

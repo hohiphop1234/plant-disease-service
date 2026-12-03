@@ -9,7 +9,7 @@ RUN useradd --create-home app
 WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY src ./src
-COPY configs/serving.yaml ./configs/serving.yaml
+COPY configs/serving.yaml configs/labels.json ./configs/
 COPY artifacts ./artifacts
 USER app
 EXPOSE 8000
