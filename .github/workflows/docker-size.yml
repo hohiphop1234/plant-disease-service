@@ -1,0 +1,37 @@
+name: Docker image size
+
+# Before/after comparison: naive single-stage image with PyTorch vs the slim serving image.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docker/**"
+      - "requirements-serving.txt"
+      - "pyproject.toml"
+      - ".dockerignore"
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space (PyTorch image is large)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build both images
+        run: |
+          docker build -f docker/Dockerfile -t pds:slim .
+          docker build -f docker/Dockerfile.naive -t pds:naive .
+      - name: Report sizes
+        run: |
+          slim=$(( $(docker image inspect pds:slim --format '{{.Size}}') / 1000000 ))
+          naive=$(( $(docker image inspect pds:naive --format '{{.Size}}') / 1000000 ))
+          echo "::notice title=Image size naive (python:3.11 + PyTorch)::${naive} MB"
+          echo "::notice title=Image size slim (multi-stage, ONNX Runtime)::${slim} MB"
+          {
+            echo "| Image | Size (MB) |"
+            echo "|---|---|"
+            echo "| naive: python:3.11, one stage, PyTorch | ${naive} |"
+            echo "| slim: python:3.11-slim, multi-stage, ONNX Runtime only | ${slim} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker history pds:slim --format '{{.Size}}\t{{.CreatedBy}}' | head -15

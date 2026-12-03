@@ -1,7 +1,15 @@
+# One command: `docker compose up --build`
+# Needs the model at ./artifacts/model.int8.onnx (mounted read-only into the container).
 services:
   api:
     build:
       context: .
       dockerfile: docker/Dockerfile
+    image: plant-disease-service:local
     ports:
       - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    environment:
+      MODEL_PATH: /app/artifacts/${MODEL_FILE:-model.int8.onnx}
+    restart: unless-stopped
