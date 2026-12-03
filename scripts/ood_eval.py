@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from src.data.samples import list_samples
 from src.ood.metrics import summarize
 from src.ood.scores import Mahalanobis, energy_score, max_logit_score, msp_score
 
@@ -80,7 +81,6 @@ def to_markdown(results: dict, ood_sets: list[str]) -> str:
 def main(a) -> None:
     import torch
 
-    from scripts.compare_runtimes import list_samples
     from src.config import load_config
     from src.data.dataset import build_transform
     from src.models.classifier import build_model

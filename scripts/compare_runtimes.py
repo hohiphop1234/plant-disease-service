@@ -12,19 +12,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from src.data.samples import list_samples  # noqa: F401 - re-exported
 from src.serving.predictor import preprocess
 from src.training.metrics import summarize
-
-IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-
-
-def list_samples(root: Path, classes: list[str]) -> list[tuple[Path, int]]:
-    """(path, label) for every image under root/<class>/, labels indexed by `classes`."""
-    idx = {c: i for i, c in enumerate(classes)}
-    out = []
-    for cls in sorted(d for d in root.iterdir() if d.is_dir() and d.name in idx):
-        out += [(p, idx[cls.name]) for p in sorted(cls.iterdir()) if p.suffix.lower() in IMG_EXT]
-    return out
 
 
 def load(path: Path, size: int) -> np.ndarray:
