@@ -1,0 +1,13 @@
+{
+  "meta": {"id": "plantvillage_test", "n_id": 5459, "maha_fit": "plantvillage_train", "n_fit": 43429,
+           "ood": {"plantdoc_train": 2342, "plantdoc_test": 236, "plantdoc_all": 2578},
+           "kaggle": "notebook58ba648a4e v2", "note": "values rounded as printed in the Kaggle log"},
+  "results": {
+    "MSP": {"plantdoc_train": [0.9885, 0.0333], "plantdoc_test": [0.9892, 0.0381], "plantdoc_all": [0.9886, 0.0337]},
+    "Max logit": {"plantdoc_train": [0.9887, 0.0363], "plantdoc_test": [0.9892, 0.0508], "plantdoc_all": [0.9887, 0.0376]},
+    "Energy": {"plantdoc_train": [0.9887, 0.0363], "plantdoc_test": [0.9891, 0.0508], "plantdoc_all": [0.9887, 0.0376]},
+    "Mahalanobis": {"plantdoc_train": [0.9964, 0.0094], "plantdoc_test": [0.9952, 0.0127], "plantdoc_all": [0.9963, 0.0097]},
+    "Mahalanobis (L2-norm features)": {"plantdoc_train": [0.9988, 0.0038], "plantdoc_test": [0.9986, 0.0085], "plantdoc_all": [0.9988, 0.0043]}
+  },
+  "columns": ["auroc", "fpr_at_95_tpr"]
+}
