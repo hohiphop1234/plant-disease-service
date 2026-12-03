@@ -1,0 +1,21 @@
+{
+  "meta": {"kaggle": "notebook3c35aa3036 v1", "tpr_target": 0.95,
+           "parity_fp32": {"logits_max_abs_diff": 9.5367431640625e-06, "ood_score_max_rel_diff": 1.909589715684821e-05},
+           "sizes": {"pv_val": 5417, "pv_test": 5459, "plantdoc": 2578, "synthetic": 500, "cifar10": 2000},
+           "model_mb": {"fp32": 45.902983, "int8": 12.507965}},
+  "deployed": {"method": "mahalanobis_l2", "threshold": -1027.0439453125, "tpr_target": 0.95,
+               "val_accept": 0.9501569134207126, "model_file": "model_ood.int8.onnx", "model_sha256": "9df40fc430b04f3b"},
+  "results_mahalanobis_l2": {"test_accept": 0.9551199853453013, "plantdoc_reject": 0.9945694336695112,
+    "plantdoc_auroc": 0.9983959699010225, "synthetic_reject": 1.0, "synthetic_auroc": 0.9999069426634914,
+    "cifar10_reject": 1.0, "cifar10_auroc": 0.9997018684740795, "pv_test_acc_accepted": 0.9994246260069045,
+    "pv_test_acc_rejected": 0.9714285714285714, "plantdoc_acc_all": 0.13266097750193948,
+    "plantdoc_acc_accepted": 0.6428571428571429, "plantdoc_acc_rejected": 0.12987519500780031},
+  "results_other_methods_rounded": {
+    "MSP": {"test_accept": 0.947, "plantdoc_reject": 0.960, "synthetic_reject": 0.990, "cifar10_reject": 0.990,
+            "plantdoc_auroc": 0.9868, "synthetic_auroc": 0.9964, "cifar10_auroc": 0.9936,
+            "pv_test_acc_accepted": 1.0, "plantdoc_acc_accepted": 0.442, "plantdoc_acc_rejected": 0.120},
+    "Energy": {"test_accept": 0.949, "plantdoc_reject": 0.953, "synthetic_reject": 1.0, "cifar10_reject": 0.990,
+               "plantdoc_auroc": 0.9869, "synthetic_auroc": 0.9990, "cifar10_auroc": 0.9956,
+               "pv_test_acc_accepted": 0.999, "plantdoc_acc_accepted": 0.433, "plantdoc_acc_rejected": 0.118}
+  }
+}

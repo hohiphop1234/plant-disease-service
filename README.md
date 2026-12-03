@@ -6,7 +6,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods done). Sections below are filled in as the plan progresses.
+> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods + OOD in the API done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -43,7 +43,17 @@ _TBD (week 11)._
   | Mahalanobis (L2-norm features) | **0.9988** | **0.0043** |
 
   Caveat: part of this is "lab photo vs field photo"; see the report.
-- _TBD: threshold selection and API integration (week 8)._
+- Deployed OOD check (INT8 model + Mahalanobis head, threshold set on PV **val** for 95% acceptance,
+  [reports/week8](reports/week8/results.md)):
+
+  | Held-out set | Flagged `uncertain` |
+  |---|---|
+  | PlantVillage test (should pass) | 4.5% |
+  | PlantDoc field photos | 99.5% |
+  | Synthetic shapes / noise | 100% |
+  | CIFAR-10 (no plants) | 100% |
+
+  The few field photos that pass are right 64% of the time vs 13% for the ones flagged.
 
 ## 4. Demo
 _TBD (week 10)._
