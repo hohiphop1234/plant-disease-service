@@ -11,5 +11,5 @@ def test_dummy_model_has_serving_interface(tmp_path):
     path = tmp_path / "m.onnx"
     onnx.save(build(38), str(path))
     sess = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-    out = sess.run(None, {"input": np.zeros((2, 3, 224, 224), np.float32)})[0]
-    assert out.shape == (2, 38)
+    logits, ood = sess.run(None, {"input": np.zeros((2, 3, 224, 224), np.float32)})
+    assert logits.shape == (2, 38) and ood.shape == (2,)

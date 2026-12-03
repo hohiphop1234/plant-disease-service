@@ -1,5 +1,5 @@
 # One command: `docker compose up --build`
-# Needs the model at ./artifacts/model.int8.onnx (mounted read-only into the container).
+# Needs ./artifacts/model_ood.int8.onnx and ./artifacts/ood_threshold.json (mounted read-only).
 services:
   api:
     build:
@@ -11,5 +11,5 @@ services:
     volumes:
       - ./artifacts:/app/artifacts:ro
     environment:
-      MODEL_PATH: /app/artifacts/${MODEL_FILE:-model.int8.onnx}
+      MODEL_PATH: /app/artifacts/${MODEL_FILE:-model_ood.int8.onnx}
     restart: unless-stopped

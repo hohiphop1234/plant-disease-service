@@ -13,7 +13,7 @@ RUN pip install --prefix=/install -r requirements-serving.txt \
 
 FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    MODEL_PATH=/app/artifacts/model.int8.onnx
+    MODEL_PATH=/app/artifacts/model_ood.int8.onnx
 RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 COPY --from=builder /install /usr/local

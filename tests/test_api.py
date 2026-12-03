@@ -16,9 +16,20 @@ CFG = {
 
 class FakePredictor:
     labels = ["healthy", "blight", "rust"]
+    has_ood_head = False
 
-    def logits(self, image):
-        return np.array([1.0, 3.0, 0.5], dtype=np.float32)
+    def infer(self, image):
+        return np.array([1.0, 3.0, 0.5], dtype=np.float32), None
+
+
+class FakeHeadPredictor(FakePredictor):
+    has_ood_head = True
+
+    def __init__(self, score=-2.5):
+        self.score = score
+
+    def infer(self, image):
+        return np.array([1.0, 3.0, 0.5], dtype=np.float32), self.score
 
 
 @pytest.fixture
@@ -96,3 +107,49 @@ def test_uncertain_when_below_threshold():
     c = TestClient(create_app(FakePredictor(), cfg))
     r = c.post("/predict", files={"file": ("a.png", png_bytes(), "image/png")})
     assert r.json()["status"] == "uncertain"
+
+
+def head_cfg(**ood):
+    return {**CFG, "ood": {"method": "mahalanobis_l2", "threshold": -3.0, **ood}}
+
+
+def test_mahalanobis_uses_model_head_score():
+    c = TestClient(create_app(FakeHeadPredictor(score=-2.5), head_cfg()))
+    body = c.post("/predict", files={"file": ("a.png", png_bytes(), "image/png")}).json()
+    assert body["ood_score"] == -2.5 and body["status"] == "confident"
+
+
+def test_mahalanobis_below_threshold_is_uncertain():
+    c = TestClient(create_app(FakeHeadPredictor(score=-9.0), head_cfg()))
+    body = c.post("/predict", files={"file": ("a.png", png_bytes(), "image/png")}).json()
+    assert body["status"] == "uncertain"
+
+
+def test_mahalanobis_without_head_fails_at_startup():
+    with pytest.raises(RuntimeError):
+        create_app(FakePredictor(), head_cfg())
+
+
+def test_unknown_ood_method_rejected():
+    with pytest.raises(ValueError):
+        create_app(FakePredictor(), {**CFG, "ood": {"method": "nope", "threshold": None}})
+
+
+def test_threshold_file_overrides_config(tmp_path):
+    import json
+
+    f = tmp_path / "ood_threshold.json"
+    f.write_text(json.dumps({"method": "mahalanobis_l2", "threshold": -1.0}))
+    cfg = {**CFG, "ood": {"method": "energy", "threshold": None, "threshold_path": str(f)}}
+    c = TestClient(create_app(FakeHeadPredictor(score=-2.5), cfg))
+    info = c.get("/model-info").json()
+    assert info["ood_method"] == "mahalanobis_l2" and info["ood_threshold"] == -1.0
+    body = c.post("/predict", files={"file": ("a.png", png_bytes(), "image/png")}).json()
+    assert body["status"] == "uncertain"
+
+
+def test_missing_threshold_file_falls_back_to_config(tmp_path):
+    cfg = {**CFG, "ood": {"method": "energy", "threshold": None,
+                          "threshold_path": str(tmp_path / "missing.json")}}
+    info = TestClient(create_app(FakePredictor(), cfg)).get("/model-info").json()
+    assert info["ood_method"] == "energy" and info["ood_threshold"] is None

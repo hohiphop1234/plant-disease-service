@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 from typing import Annotated
@@ -20,6 +21,8 @@ from src.serving.schemas import (
 )
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+# Logit-based scores are computed here; None = taken from the model's own OOD head.
+OOD_METHODS = {"msp": msp_score, "energy": energy_score, "mahalanobis_l2": None}
 ERRORS = {
     400: {"model": ErrorResponse, "description": "Not a valid image"},
     413: {"model": ErrorResponse, "description": "File or image too large"},
@@ -39,6 +42,23 @@ def load_serving_config() -> dict:
     cfg["model_path"] = os.getenv("MODEL_PATH", cfg["model_path"])
     cfg["labels_path"] = os.getenv("LABELS_PATH", cfg["labels_path"])
     return cfg
+
+
+def resolve_ood(cfg: dict, has_ood_head: bool) -> tuple[str, float | None]:
+    """OOD method and threshold. A threshold file written next to the model by
+    scripts/ood_week8.py (cfg ood.threshold_path) takes precedence over the YAML values."""
+    ood = cfg["ood"]
+    method, threshold = ood["method"], ood.get("threshold")
+    path = os.getenv("OOD_THRESHOLD_PATH", ood.get("threshold_path") or "")
+    if path and Path(path).is_file():
+        with open(path, encoding="utf-8") as f:
+            spec = json.load(f)
+        method, threshold = spec["method"], spec["threshold"]
+    if method not in OOD_METHODS:
+        raise ValueError(f"Unknown OOD method {method!r}; use one of {sorted(OOD_METHODS)}")
+    if OOD_METHODS[method] is None and not has_ood_head:
+        raise RuntimeError(f"OOD method {method!r} needs a model with an 'ood_score' output")
+    return method, threshold
 
 
 def decode_image(data: bytes, max_pixels: int) -> Image.Image:
@@ -64,8 +84,8 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
     if predictor is None:
         predictor = OnnxPredictor(cfg["model_path"], cfg["labels_path"], cfg["image_size"])
 
-    ood_cfg = cfg["ood"]
-    scorer = energy_score if ood_cfg["method"] == "energy" else msp_score
+    ood_method, threshold = resolve_ood(cfg, getattr(predictor, "has_ood_head", False))
+    scorer = OOD_METHODS[ood_method]
     max_bytes = cfg["max_upload_bytes"]
     max_pixels = cfg.get("max_image_pixels", 40_000_000)
     info = ModelInfo(
@@ -74,8 +94,8 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
         model_sha256=file_sha256(cfg.get("model_path", "")),
         num_classes=len(predictor.labels),
         image_size=cfg.get("image_size", 224),
-        ood_method=ood_cfg["method"],
-        ood_threshold=ood_cfg["threshold"],
+        ood_method=ood_method,
+        ood_threshold=threshold,
         max_upload_bytes=max_bytes,
     )
     app = FastAPI(title="Plant Disease Service", version=info.model_version)
@@ -97,11 +117,10 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
             raise HTTPException(413, f"File too large (max {max_bytes} bytes)")
         image = decode_image(data, max_pixels)
 
-        logits = predictor.logits(image)
+        logits, head_score = predictor.infer(image)
         probs = softmax(logits)
         top = np.argsort(probs)[::-1][:3]
-        score = float(scorer(logits))
-        threshold = ood_cfg["threshold"]
+        score = head_score if scorer is None else float(scorer(logits))
         uncertain = threshold is not None and score < threshold
         return PredictResponse(
             label=predictor.labels[top[0]],

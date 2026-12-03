@@ -37,33 +37,41 @@ def make_reader(paths: list[Path], input_name: str, size: int):
     return ImageReader()
 
 
-def main(a) -> None:
+def quantize(model: str, out: str, calib: str, per_class: int = 8, size: int = 224,
+             seed: int = 42, op_types: list[str] | None = None) -> None:
+    """Static QDQ INT8. `op_types` limits which ops are quantized (e.g. ["Conv"] keeps the
+    Mahalanobis MatMuls of the OOD head in FP32)."""
     import onnxruntime as ort
     from onnxruntime.quantization import QuantFormat, QuantType, quantize_static
 
-    src = a.model
+    src = model
     try:  # recommended shape inference / graph cleanup before quantizing
         from onnxruntime.quantization.shape_inference import quant_pre_process
 
         tmp = str(Path(tempfile.gettempdir()) / "model.pre.onnx")
-        quant_pre_process(a.model, tmp)
+        quant_pre_process(model, tmp)
         src = tmp
     except Exception as exc:  # noqa: BLE001 - optional step
         print(f"quant_pre_process skipped: {exc}")
 
     input_name = ort.InferenceSession(src, providers=["CPUExecutionProvider"]).get_inputs()[0].name
-    paths = calibration_images(Path(a.calib), a.per_class, a.seed)
+    paths = calibration_images(Path(calib), per_class, seed)
     print(f"Calibrating on {len(paths)} images")
     quantize_static(
         src,
-        a.out,
-        make_reader(paths, input_name, a.size),
+        out,
+        make_reader(paths, input_name, size),
         quant_format=QuantFormat.QDQ,
         per_channel=True,
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
+        op_types_to_quantize=op_types,
     )
-    print(f"Wrote {a.out}")
+    print(f"Wrote {out}")
+
+
+def main(a) -> None:
+    quantize(a.model, a.out, a.calib, a.per_class, a.size, a.seed, a.op_types)
 
 
 if __name__ == "__main__":
@@ -74,4 +82,5 @@ if __name__ == "__main__":
     ap.add_argument("--per-class", type=int, default=8)
     ap.add_argument("--size", type=int, default=224)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--op-types", nargs="*", default=None, help="e.g. Conv (default: all)")
     main(ap.parse_args())

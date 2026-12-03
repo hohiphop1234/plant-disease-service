@@ -11,9 +11,10 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 class Predictor(Protocol):
     labels: list[str]
+    has_ood_head: bool
 
-    def logits(self, image: Image.Image) -> np.ndarray:
-        """Return a 1-D array of class logits."""
+    def infer(self, image: Image.Image) -> tuple[np.ndarray, float | None]:
+        """Return (1-D class logits, OOD score from the model's own head or None)."""
 
 
 def preprocess(image: Image.Image, size: int) -> np.ndarray:
@@ -28,9 +29,12 @@ class OnnxPredictor:
         self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
         self.size = image_size
+        # Models exported by scripts/ood_week8.py have a 2nd output "ood_score".
+        self.has_ood_head = len(self.session.get_outputs()) > 1
         with open(labels_path, encoding="utf-8") as f:
             self.labels = json.load(f)
 
-    def logits(self, image: Image.Image) -> np.ndarray:
-        out = self.session.run(None, {self.input_name: preprocess(image, self.size)})[0]
-        return out[0]
+    def infer(self, image: Image.Image) -> tuple[np.ndarray, float | None]:
+        outs = self.session.run(None, {self.input_name: preprocess(image, self.size)})
+        head = float(outs[1][0]) if self.has_ood_head else None
+        return outs[0][0], head

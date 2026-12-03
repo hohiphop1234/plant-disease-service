@@ -42,7 +42,7 @@ jobs:
         run: |
           pip install onnx numpy pillow
           mkdir -p artifacts
-          python -m scripts.make_dummy_onnx --out artifacts/model.int8.onnx
+          python -m scripts.make_dummy_onnx --out artifacts/model_ood.int8.onnx
       - name: docker compose up
         run: docker compose up -d --build
       - name: Smoke test

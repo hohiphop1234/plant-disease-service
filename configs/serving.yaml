@@ -1,10 +1,14 @@
-# Paths can be overridden with the MODEL_PATH / LABELS_PATH environment variables.
-model_path: artifacts/model.int8.onnx   # INT8: 11 MB, ~12 ms on CPU (reports/week3)
+# Paths can be overridden with MODEL_PATH / LABELS_PATH / OOD_THRESHOLD_PATH env vars.
+# model_ood.int8.onnx = classifier + Mahalanobis OOD head (scripts/ood_week8.py), INT8 convs.
+model_path: artifacts/model_ood.int8.onnx
 labels_path: configs/labels.json        # 38 PlantVillage classes, ImageFolder order
-model_version: "0.2.0-int8"
+model_version: "0.3.0-int8-ood"
 image_size: 224
 max_upload_bytes: 5242880   # 5 MB
 max_image_pixels: 40000000  # reject decompression bombs (~40 MP)
 ood:
-  method: energy        # msp | energy
-  threshold: null       # chosen in week 8 (keep ~95% of PlantVillage); null = disabled
+  # Fallback when no threshold file is present: logit-based score, no threshold (never "uncertain").
+  method: energy        # msp | energy | mahalanobis_l2 (needs a model with an ood_score output)
+  threshold: null
+  # Written next to the model by scripts/ood_week8.py; overrides method + threshold above.
+  threshold_path: artifacts/ood_threshold.json
