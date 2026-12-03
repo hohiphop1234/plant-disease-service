@@ -1,0 +1,16 @@
+{
+  "meta": {"threads": 4, "batch_latency": 1, "runs": 200, "warmup": 20, "cpu": 4,
+           "onnx_max_abs_diff": 1.43e-06, "calibration_images": 304,
+           "note": "values rounded as printed in the Kaggle log"},
+  "runtimes": {
+    "PyTorch FP32": {"size_mb": 44.9, "p50_ms": 29.8, "p95_ms": 32.4,
+      "plantvillage_test": {"accuracy": 0.9987, "macro_f1": 0.9981, "n": 5459},
+      "plantdoc": {"accuracy": 0.1949, "macro_f1": 0.1407, "n": 236}, "agreement": 1.0},
+    "ONNX FP32": {"size_mb": 44.8, "p50_ms": 19.6, "p95_ms": 21.0,
+      "plantvillage_test": {"accuracy": 0.9987, "macro_f1": 0.9981, "n": 5459},
+      "plantdoc": {"accuracy": 0.1949, "macro_f1": 0.1407, "n": 236}, "agreement": 1.0},
+    "ONNX INT8": {"size_mb": 11.3, "p50_ms": 11.7, "p95_ms": 13.3,
+      "plantvillage_test": {"accuracy": 0.9982, "macro_f1": 0.9972, "n": 5459},
+      "plantdoc": {"accuracy": 0.1949, "macro_f1": 0.1442, "n": 236}, "agreement": 0.9914}
+  }
+}

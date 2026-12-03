@@ -5,7 +5,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 2 of the 12-week plan (training + PV vs PD evaluation done). Sections below are filled in as the plan progresses.
+> Status: week 3 of the 12-week plan (training, PV vs PD evaluation, ONNX export + INT8 done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -23,7 +23,15 @@ _TBD (week 11)._
 
 ## 3. Results
 - PV vs PD: see section 1 and [reports/week2](reports/week2/).
-- _TBD: PyTorch vs ONNX vs INT8 (week 3), OOD methods (AUROC, FPR@95TPR) (week 8)._
+- Inference on CPU (4 threads, batch 1), details in [reports/week3](reports/week3/results.md):
+
+  | Runtime | Size (MB) | p50 (ms) | p95 (ms) | PV test acc | Agree w/ PyTorch |
+  |---|---|---|---|---|---|
+  | PyTorch FP32 | 44.9 | 29.8 | 32.4 | 0.9987 | 1.0000 |
+  | ONNX FP32 | 44.8 | 19.6 | 21.0 | 0.9987 | 1.0000 |
+  | ONNX INT8 | 11.3 | 11.7 | 13.3 | 0.9982 | 0.9914 |
+
+- _TBD: OOD methods (AUROC, FPR@95TPR) (week 8)._
 
 ## 4. Demo
 _TBD (week 10)._
