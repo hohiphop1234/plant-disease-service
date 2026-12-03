@@ -1,11 +1,12 @@
 # Plant Disease Service
 
-![CI](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/ci.yml/badge.svg)](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/ci.yml)
+[![Docker image size](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/docker-size.yml/badge.svg)](https://github.com/hohiphop1234/plant-disease-service/actions/workflows/docker-size.yml)
 
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 5 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker done). Sections below are filled in as the plan progresses.
+> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -103,6 +104,13 @@ On Kaggle: `scripts/kaggle_run.sh` (GPU, training) and `scripts/kaggle_week3.sh`
 
 Expected data layout (ImageFolder): `data/plantvillage/{train,val,test}/<class>/*.jpg` and
 `data/plantdoc/<class>/*.jpg`, PlantDoc class names mapped by `configs/plantdoc_to_plantvillage.yaml`.
+
+### CI/CD
+
+Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml):
+`ruff check` -> `pytest` -> `docker compose up` with a dummy model -> smoke test.
+Pushes to `main` also publish `ghcr.io/hohiphop1234/plant-disease-service:latest` and `:<sha>`.
+[`docker-size.yml`](.github/workflows/docker-size.yml) re-measures image sizes when Docker files change.
 
 ### Tests / lint
 
