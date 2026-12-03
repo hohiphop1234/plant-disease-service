@@ -5,7 +5,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 3 of the 12-week plan (training, PV vs PD evaluation, ONNX export + INT8 done). Sections below are filled in as the plan progresses.
+> Status: week 4 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -38,27 +38,61 @@ _TBD (week 10)._
 
 ## 5. Run
 
+### API (ONNX Runtime only, no PyTorch)
+
+```bash
+pip install -r requirements-serving.txt
+# put the model at artifacts/model.int8.onnx (or set MODEL_PATH=/path/to/model.onnx)
+uvicorn src.serving.main:app --port 8000
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /predict` | multipart field `file` (JPEG/PNG/WEBP, max 5 MB) -> label, confidence, top-3, `ood_score`, `status` |
+| `GET /health` | liveness check |
+| `GET /model-info` | model version, file, sha256, classes, OOD settings |
+| `GET /docs` | interactive OpenAPI docs |
+
+```bash
+curl -F "file=@leaf.jpg" http://localhost:8000/predict
+```
+
+```json
+{"label": "Soybean___healthy", "confidence": 0.866,
+ "top3": [{"label": "Soybean___healthy", "confidence": 0.866},
+          {"label": "Corn_(maize)___Common_rust_", "confidence": 0.052},
+          {"label": "Apple___Cedar_apple_rust", "confidence": 0.020}],
+ "ood_score": 5.19, "status": "confident"}
+```
+
+Errors: 400 not an image, 413 file/image too large, 415 unsupported format, 422 missing file.
+Local check (INT8 model, Windows laptop): end-to-end `/predict` p50 17 ms, p95 21 ms over 30 calls.
+
+> The example above is a synthetic green ellipse, not a leaf, yet the model answers
+> "Soybean healthy" with 87% confidence. That is exactly the failure the OOD work in
+> weeks 7-8 targets (`ood_threshold` is still disabled).
+
+### Training and evaluation
+
 ```bash
 pip install -e ".[train,dev]"
+python -m scripts.prepare_data --pv-src <PlantVillage color dir> --pd-src <PlantDoc test dir>
+python -m src.training.train --config configs/train.yaml      # logs to MLflow (sqlite)
+python -m scripts.export_onnx && python -m scripts.quantize_onnx
+python -m scripts.compare_runtimes                           # PyTorch vs ONNX vs INT8
+```
 
-# train + evaluate on PlantVillage test and PlantDoc (logs to MLflow)
-python -m src.training.train --config configs/train.yaml
+On Kaggle: `scripts/kaggle_run.sh` (GPU, training) and `scripts/kaggle_week3.sh` (CPU, export + benchmark).
 
-# export + verify ONNX, benchmark
-python -m scripts.export_onnx
-python -m scripts.benchmark
+Expected data layout (ImageFolder): `data/plantvillage/{train,val,test}/<class>/*.jpg` and
+`data/plantdoc/<class>/*.jpg`, PlantDoc class names mapped by `configs/plantdoc_to_plantvillage.yaml`.
 
-# serve
-uvicorn src.serving.main:app --reload
-curl -F "file=@leaf.jpg" http://localhost:8000/predict
+### Tests / lint
 
-# tests / lint
+```bash
 pytest
 ruff check .
 ```
-
-Expected data layout (ImageFolder): `data/plantvillage/{train,val,test}/<class>/*.jpg` and `data/plantdoc/<class>/*.jpg`
-with matching class names.
 
 ## 6. Limitations and next steps
 _TBD._
