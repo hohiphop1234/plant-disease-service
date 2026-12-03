@@ -5,7 +5,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 4 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API done). Sections below are filled in as the plan progresses.
+> Status: week 5 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -71,6 +71,23 @@ Local check (INT8 model, Windows laptop): end-to-end `/predict` p50 17 ms, p95 2
 > The example above is a synthetic green ellipse, not a leaf, yet the model answers
 > "Soybean healthy" with 87% confidence. That is exactly the failure the OOD work in
 > weeks 7-8 targets (`ood_threshold` is still disabled).
+
+### Docker
+
+```bash
+# model at ./artifacts/model.int8.onnx, then:
+docker compose up --build
+bash scripts/smoke_test.sh http://localhost:8000
+```
+
+Or pull the image CI publishes and mount a model:
+
+```bash
+docker run -p 8000:8000 -v "$PWD/artifacts:/app/artifacts:ro" ghcr.io/hohiphop1234/plant-disease-service:latest
+```
+
+Serving image: **106 MB** (multi-stage, `python:3.11-slim`, ONNX Runtime only) vs **7,022 MB**
+for a naive single-stage image with PyTorch, see [reports/week5](reports/week5/results.md).
 
 ### Training and evaluation
 
