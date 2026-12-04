@@ -129,17 +129,11 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
     def model_info():
         return info
 
-    @app.post("/predict", response_model=PredictResponse, responses=ERRORS)
-    async def predict(
-        response: Response,
-        file: Annotated[UploadFile, File(description="JPEG, PNG or WEBP leaf photo")],
-    ):
-        start = time.perf_counter()
-        data = await file.read(max_bytes + 1)
-        if len(data) > max_bytes:
-            raise HTTPException(413, f"File too large (max {max_bytes} bytes)")
-        image = decode_image(data, max_pixels)
-
+    def predict_image(image: Image.Image, start: float | None = None
+                      ) -> tuple[PredictResponse, str]:
+        """Classify + OOD-check one decoded image and log it. Shared by the REST API and
+        the Gradio UI so both give identical answers and both show up in the metrics."""
+        start = time.perf_counter() if start is None else start
         logits, head_score = predictor.infer(image)
         probs = softmax(logits)
         top = np.argsort(probs)[::-1][:3]
@@ -152,11 +146,27 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
             ood_score=score,
             status="uncertain" if uncertain else "confident",
         )
-        response.headers["X-Request-ID"] = monitor.record(
+        request_id = monitor.record(
             label=result.label, confidence=result.confidence, ood_score=score,
             status=result.status, latency_s=time.perf_counter() - start,
             width=image.width, height=image.height,
         )
+        return result, request_id
+
+    app.state.predict_image = predict_image
+    app.state.info = info
+
+    @app.post("/predict", response_model=PredictResponse, responses=ERRORS)
+    async def predict(
+        response: Response,
+        file: Annotated[UploadFile, File(description="JPEG, PNG or WEBP leaf photo")],
+    ):
+        start = time.perf_counter()
+        data = await file.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            raise HTTPException(413, f"File too large (max {max_bytes} bytes)")
+        image = decode_image(data, max_pixels)
+        result, response.headers["X-Request-ID"] = predict_image(image, start)
         return result
 
     return app
