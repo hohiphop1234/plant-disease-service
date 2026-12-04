@@ -64,7 +64,7 @@ _TBD (week 10)._
 
 ```bash
 pip install -r requirements-serving.txt
-# put the model at artifacts/model.int8.onnx (or set MODEL_PATH=/path/to/model.onnx)
+# put model_ood.int8.onnx + ood_threshold.json in artifacts/ (or set MODEL_PATH / OOD_THRESHOLD_PATH)
 uvicorn src.serving.main:app --port 8000
 ```
 
@@ -80,19 +80,19 @@ curl -F "file=@leaf.jpg" http://localhost:8000/predict
 ```
 
 ```json
-{"label": "Soybean___healthy", "confidence": 0.866,
- "top3": [{"label": "Soybean___healthy", "confidence": 0.866},
-          {"label": "Corn_(maize)___Common_rust_", "confidence": 0.052},
-          {"label": "Apple___Cedar_apple_rust", "confidence": 0.020}],
- "ood_score": 5.19, "status": "confident"}
+{"label": "Soybean___healthy", "confidence": 0.856,
+ "top3": [{"label": "Soybean___healthy", "confidence": 0.856}, "..."],
+ "ood_score": -3407.6, "status": "uncertain"}
 ```
 
 Errors: 400 not an image, 413 file/image too large, 415 unsupported format, 422 missing file.
 Local check (INT8 model, Windows laptop): end-to-end `/predict` p50 17 ms, p95 21 ms over 30 calls.
 
-> The example above is a synthetic green ellipse, not a leaf, yet the model answers
-> "Soybean healthy" with 87% confidence. That is exactly the failure the OOD work in
-> weeks 7-8 targets (`ood_threshold` is still disabled).
+> The example above is a synthetic green ellipse, not a leaf. Without the OOD check the
+> classifier said "Soybean healthy" with 87% confidence and status `confident`. With the
+> deployed Mahalanobis head its `ood_score` (-3408) is far below the threshold (-1027, set to
+> keep 95% of PlantVillage val images), so the API answers `uncertain`.
+> The model file and `ood_threshold.json` ship together; the API reads the threshold from it.
 
 ### Docker
 
