@@ -54,6 +54,7 @@ _TBD (week 11)._
   | CIFAR-10 (no plants) | 100% |
 
   The few field photos that pass are right 64% of the time vs 13% for the ones flagged.
+  Trade-off: a field photo can be flagged even when the label is right (spot check in the report).
 
 ## 4. Demo
 _TBD (week 10)._

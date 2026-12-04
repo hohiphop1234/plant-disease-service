@@ -42,3 +42,19 @@ CIFAR-10 = 2,000 random test images (no plants), upscaled from 32x32.
 Deployed threshold file (`artifacts/ood_threshold.json`):
 `{"method": "mahalanobis_l2", "threshold": -1027.04, "tpr_target": 0.95, "val_accept": 0.9502,
 "model_file": "model_ood.int8.onnx", "model_sha256": "9df40fc430b04f3b"}`
+
+## Spot check through the running API (local, INT8 OOD model)
+
+| Image | Expected | API status | Label (confidence) | ood_score |
+|---|---|---|---|---|
+| PlantVillage `Tomato___Late_blight/0003faa8-...RS_Late.B 4946.JPG` | confident | confident | Tomato___Late_blight (1.00) | -441 |
+| PlantDoc test `Tomato leaf late blight/110822-206-Tomato-blight.jpg` | uncertain | uncertain | Tomato___Late_blight (1.00) | -1386 |
+| Synthetic green ellipse (README example) | uncertain | uncertain | Soybean___healthy (0.86) | -3408 |
+| Random noise | uncertain | uncertain | Corn_(maize)___Common_rust_ (0.18) | -8546 |
+| Flat green image | uncertain | uncertain | Corn_(maize)___healthy (0.28) | -5839 |
+
+Threshold -1027. The PlantVillage image may come from the training split (the split is random),
+so it only shows the plumbing, not generalisation. The PlantDoc photo is a useful edge case: the
+label is actually right, yet it is flagged `uncertain` because it does not look like a lab photo.
+That is the cost of this detector: it is conservative on every field photo, including the ones
+the classifier happens to get right (see "accuracy split by the OOD decision" above).
