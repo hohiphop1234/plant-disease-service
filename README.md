@@ -6,7 +6,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods + OOD in the API done). Sections below are filled in as the plan progresses.
+> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods + OOD in the API, monitoring done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -94,6 +94,22 @@ Local check (INT8 model, Windows laptop): end-to-end `/predict` p50 17 ms, p95 2
 > deployed Mahalanobis head its `ood_score` (-3408) is far below the threshold (-1027, set to
 > keep 95% of PlantVillage val images), so the API answers `uncertain`.
 > The model file and `ood_threshold.json` ship together; the API reads the threshold from it.
+
+### Monitoring
+
+- Every prediction is logged as one JSON line (stdout, plus `PREDICTION_LOG=path.jsonl` if set):
+  time, request id, label, confidence, `ood_score`, status, latency, image size. **No images and
+  no filenames are stored.**
+- `GET /metrics` exposes Prometheus metrics, including `pds_uncertain_rate` over the last 100 /
+  1000 requests and the last 15 minutes. `GET /monitoring/summary` gives the same as JSON with a
+  per-minute timeline.
+- A rising uncertain rate means incoming photos look less like the training data (drift), and it
+  needs no labels. `python -m scripts.drift_report logs/predictions.jsonl --bucket-minutes 60`
+  flags buckets whose rate is significantly above the 5% baseline.
+
+In a simulated drift (0% -> 60% field photos) the report raised its first alert as soon as 30%
+of traffic was field photos, while **mean confidence stayed at 1.000 the whole time**: confidence
+alone would not have shown the drift. Details: [reports/week9](reports/week9/results.md).
 
 ### Docker
 

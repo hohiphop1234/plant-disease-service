@@ -2,15 +2,17 @@ import hashlib
 import io
 import json
 import os
+import time
 from pathlib import Path
 from typing import Annotated
 
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from PIL import Image, UnidentifiedImageError
 
 from src.config import load_config
 from src.ood.scores import energy_score, msp_score, softmax
+from src.serving.monitoring import Monitor
 from src.serving.predictor import OnnxPredictor, Predictor
 from src.serving.schemas import (
     ErrorResponse,
@@ -99,6 +101,25 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
         max_upload_bytes=max_bytes,
     )
     app = FastAPI(title="Plant Disease Service", version=info.model_version)
+    monitor = Monitor(info.model_version, ood_method,
+                      log_path=os.getenv("PREDICTION_LOG", cfg.get("prediction_log")))
+    app.state.monitor = monitor
+
+    @app.middleware("http")
+    async def count_errors(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path == "/predict" and response.status_code >= 400:
+            monitor.record_error(response.status_code)
+        return response
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics():
+        return Response(monitor.metrics(), media_type="text/plain; version=0.0.4")
+
+    @app.get("/monitoring/summary")
+    def monitoring_summary():
+        """Uncertain rate over recent requests and a per-minute timeline (drift signal)."""
+        return monitor.summary()
 
     @app.get("/health", response_model=HealthResponse)
     def health():
@@ -110,8 +131,10 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
 
     @app.post("/predict", response_model=PredictResponse, responses=ERRORS)
     async def predict(
+        response: Response,
         file: Annotated[UploadFile, File(description="JPEG, PNG or WEBP leaf photo")],
     ):
+        start = time.perf_counter()
         data = await file.read(max_bytes + 1)
         if len(data) > max_bytes:
             raise HTTPException(413, f"File too large (max {max_bytes} bytes)")
@@ -122,12 +145,18 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
         top = np.argsort(probs)[::-1][:3]
         score = head_score if scorer is None else float(scorer(logits))
         uncertain = threshold is not None and score < threshold
-        return PredictResponse(
+        result = PredictResponse(
             label=predictor.labels[top[0]],
             confidence=float(probs[top[0]]),
             top3=[TopK(label=predictor.labels[i], confidence=float(probs[i])) for i in top],
             ood_score=score,
             status="uncertain" if uncertain else "confident",
         )
+        response.headers["X-Request-ID"] = monitor.record(
+            label=result.label, confidence=result.confidence, ood_score=score,
+            status=result.status, latency_s=time.perf_counter() - start,
+            width=image.width, height=image.height,
+        )
+        return result
 
     return app

@@ -9,3 +9,4 @@ mlruns/
 *.onnx
 *.pt
 mlflow.db
+/logs/
