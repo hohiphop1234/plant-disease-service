@@ -10,3 +10,5 @@ mlruns/
 *.pt
 mlflow.db
 /logs/
+/build/
+*.egg-info/
