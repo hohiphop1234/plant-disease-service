@@ -1,0 +1,1 @@
+plant-disease-service @ git+https://github.com/hohiphop1234/plant-disease-service@c246e957e2cb3b9ffea70b1ec1777ede581a7acf
