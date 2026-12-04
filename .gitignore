@@ -12,3 +12,4 @@ mlflow.db
 /logs/
 /build/
 *.egg-info/
+/loadtest/out/

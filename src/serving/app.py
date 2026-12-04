@@ -8,6 +8,7 @@ from typing import Annotated
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 
 from src.config import load_config
@@ -165,8 +166,10 @@ def create_app(predictor: Predictor | None = None, cfg: dict | None = None) -> F
         data = await file.read(max_bytes + 1)
         if len(data) > max_bytes:
             raise HTTPException(413, f"File too large (max {max_bytes} bytes)")
-        image = decode_image(data, max_pixels)
-        result, response.headers["X-Request-ID"] = predict_image(image, start)
+        # Decoding and ONNX inference are CPU-bound: run them in the threadpool so the event
+        # loop keeps accepting requests (ONNX Runtime releases the GIL while it computes).
+        result, response.headers["X-Request-ID"] = await run_in_threadpool(
+            lambda: predict_image(decode_image(data, max_pixels), start))
         return result
 
     return app
