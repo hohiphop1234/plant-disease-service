@@ -8,7 +8,7 @@ sdk_version: "6.33.0"
 python_version: "3.11"
 app_file: app.py
 pinned: false
-short_description: Leaf disease classifier that says uncertain on unfamiliar photos
+short_description: Leaf disease classifier that says uncertain on odd photos
 ---
 
 ResNet18 (INT8 ONNX) trained on PlantVillage, with a Mahalanobis out-of-distribution check:
