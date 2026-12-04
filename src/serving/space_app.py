@@ -22,6 +22,10 @@ No images or filenames are stored; only the prediction, scores and latency are l
 """
 
 
+# Where the REST routes live relative to the UI (the HF Space mounts them under /api).
+API = os.getenv("PDS_API_PREFIX", "")
+
+
 def pretty(label: str) -> str:
     plant, _, disease = label.partition("___")
     return f"{plant.replace('_', ' ')}: {disease.replace('_', ' ')}"
@@ -58,8 +62,8 @@ def build_demo(app) -> gr.Blocks:
         image.change(run, inputs=image, outputs=[top3, status])
         gr.Markdown(
             f"Model `{info.model_file}` (sha256 `{info.model_sha256}`), version "
-            f"`{info.model_version}`. REST API: `POST /predict`, docs at `/docs`, "
-            "metrics at `/metrics`. Source: "
+            f"`{info.model_version}`. REST API: `POST {API}/predict`, docs at `{API}/docs`, "
+            f"metrics at `{API}/metrics`. Source: "
             "[github.com/hohiphop1234/plant-disease-service]"
             "(https://github.com/hohiphop1234/plant-disease-service)")
     return demo
