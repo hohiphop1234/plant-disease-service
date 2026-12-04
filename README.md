@@ -10,6 +10,12 @@ PyTorch -> ONNX (INT8) · FastAPI · Docker · GitHub Actions · MLflow · Gradi
 
 **Live demo:** https://huggingface.co/spaces/hovip1285/plant-disease-service
 
+![Demo: a PlantVillage photo gets a label, a field photo of the same disease gets "uncertain"](docs/demo.gif)
+
+<sub>Demo images: one photo from the PlantVillage dataset and one from PlantDoc, used under their respective dataset licenses.</sub>
+
+Write-up (Vietnamese): [docs/blog_vi.md](docs/blog_vi.md) · demo video script: [docs/demo_video_script.md](docs/demo_video_script.md)
+
 ## 1. Problem
 
 A ResNet18 trained on PlantVillage (lab photos of one leaf on a plain background) is almost
