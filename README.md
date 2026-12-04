@@ -33,7 +33,7 @@ So the service has to detect *when* its input is unlike PlantVillage and say so.
 ## 2. Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Training["Training (Kaggle GPU)"]
     PV[PlantVillage<br/>train/val/test] --> T[ResNet18<br/>train + MLflow]
     T --> E[Eval: PV test vs PlantDoc]
