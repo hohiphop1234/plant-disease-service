@@ -14,6 +14,15 @@ os.environ.setdefault("OOD_THRESHOLD_PATH", "ood_threshold.json")
 os.environ["PDS_BUILD_APP_ON_IMPORT"] = "0"
 os.environ.setdefault("PDS_API_PREFIX", "/api")
 
+try:  # ZeroGPU refuses to start unless at least one @spaces.GPU function exists.
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_placeholder():
+        """Never called: inference is ONNX Runtime on CPU."""
+except ImportError:  # local runs without the `spaces` package
+    pass
+
 from starlette.routing import Mount  # noqa: E402
 
 from src.serving.app import create_app  # noqa: E402
@@ -23,7 +32,8 @@ api = create_app()
 demo = build_demo(api)
 
 if __name__ == "__main__":
-    demo.launch(prevent_thread_lock=True)
+    # ssr_mode=False: Python serves port 7860 directly, so the /api mount is reachable.
+    demo.launch(prevent_thread_lock=True, ssr_mode=False)
     try:
         demo.app.router.routes.insert(0, Mount("/api", app=api))
         print("REST API mounted at /api", flush=True)
