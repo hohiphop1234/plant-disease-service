@@ -18,4 +18,9 @@ from src.serving.space_app import build_app  # noqa: E402
 app = build_app()
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))
+    port_vars = {k: v for k, v in os.environ.items() if "PORT" in k or "SERVER_NAME" in k}
+    print("port-related env:", port_vars, flush=True)
+    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT") or 7860)
+    host = os.getenv("GRADIO_SERVER_NAME") or "0.0.0.0"
+    print(f"starting uvicorn on {host}:{port}", flush=True)
+    uvicorn.run(app, host=host, port=port)
