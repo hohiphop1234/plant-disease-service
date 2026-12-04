@@ -56,7 +56,7 @@ class PredictUser(HttpUser):
         with self.client.post(PREDICT_PATH, files={"file": ("leaf.jpg", data, "image/jpeg")},
                               name="POST /predict", catch_response=True) as r:
             if r.status_code != 200:
-                r.failure(f"HTTP {r.status_code}")
+                r.failure(f"HTTP {r.status_code} {r.error!r}"[:300])
             elif "status" not in r.json():
                 r.failure("no status in response")
 
