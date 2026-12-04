@@ -6,7 +6,7 @@
 Plant disease classifier served via FastAPI + ONNX Runtime, with out-of-distribution
 (OOD) detection so the service answers "uncertain" on field images unlike PlantVillage.
 
-> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods + OOD in the API, monitoring done). Sections below are filled in as the plan progresses.
+> Status: week 6 of the 12-week plan (training, PV vs PD evaluation, ONNX + INT8, REST API, Docker, CI/CD, OOD methods + OOD in the API, monitoring, public demo done). Sections below are filled in as the plan progresses.
 
 ## 1. Problem
 A classifier trained on PlantVillage (lab photos, plain background) does well on PlantVillage test images
@@ -57,7 +57,15 @@ _TBD (week 11)._
   Trade-off: a field photo can be flagged even when the label is right (spot check in the report).
 
 ## 4. Demo
-_TBD (week 10)._
+
+**https://huggingface.co/spaces/hovip1285/plant-disease-service**: upload a leaf photo; field photos,
+other plants and non-leaf images get "uncertain". The same Space serves the REST API under `/api`:
+
+```bash
+curl -F "file=@leaf.jpg" https://hovip1285-plant-disease-service.hf.space/api/predict
+```
+
+Deployment, checks and cloud latency (p50 ~0.9 s end to end, ~66 ms server-side): [reports/week10](reports/week10/results.md).
 
 ## 5. Run
 
