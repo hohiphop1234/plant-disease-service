@@ -16,4 +16,5 @@ echo "PlantVillage source: $PV_SRC"
 
 [ -d /tmp/plantdoc ] || git clone --depth 1 https://github.com/pratikkayal/PlantDoc-Dataset /tmp/plantdoc
 
-python scripts/prepare_data.py --pv-src "$PV_SRC" --pd-src /tmp/plantdoc/test --out data
+python scripts/prepare_data.py --pv-src "$PV_SRC" --pd-src /tmp/plantdoc/test \
+  --pd-train-src /tmp/plantdoc/train --out data

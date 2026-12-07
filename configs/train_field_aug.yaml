@@ -1,0 +1,26 @@
+# Week 13 ablation: PlantVillage only, but with "field" augmentation (crops, rotation,
+# colour/lighting jitter, blur). Same schedule as train_kaggle.yaml.
+seed: 42
+data:
+  plantvillage_dir: data/plantvillage
+  plantdoc_dir: data/plantdoc
+  image_size: 224
+  batch_size: 64
+  num_workers: 4
+  augment: field
+model:
+  name: resnet18
+  pretrained: true
+  num_classes: 38
+train:
+  epochs: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  scheduler: cosine
+  label_smoothing: 0.0
+  device: auto
+  select_on: pv_val
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: plant-disease
+output_dir: artifacts/aug_only

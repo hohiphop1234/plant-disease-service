@@ -37,7 +37,7 @@ def make_reader(paths: list[Path], input_name: str, size: int):
     return ImageReader()
 
 
-def quantize(model: str, out: str, calib: str, per_class: int = 8, size: int = 224,
+def quantize(model: str, out: str, calib: str | list[str], per_class: int = 8, size: int = 224,
              seed: int = 42, op_types: list[str] | None = None) -> None:
     """Static QDQ INT8. `op_types` limits which ops are quantized (e.g. ["Conv"] keeps the
     Mahalanobis MatMuls of the OOD head in FP32)."""
@@ -55,7 +55,8 @@ def quantize(model: str, out: str, calib: str, per_class: int = 8, size: int = 2
         print(f"quant_pre_process skipped: {exc}")
 
     input_name = ort.InferenceSession(src, providers=["CPUExecutionProvider"]).get_inputs()[0].name
-    paths = calibration_images(Path(calib), per_class, seed)
+    roots = [calib] if isinstance(calib, str) else calib
+    paths = [p for r in roots for p in calibration_images(Path(r), per_class, seed)]
     print(f"Calibrating on {len(paths)} images")
     quantize_static(
         src,

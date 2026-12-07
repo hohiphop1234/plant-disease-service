@@ -1,0 +1,29 @@
+# Week 13: PlantVillage + labelled PlantDoc field photos (train split of PlantDoc train,
+# oversampled to 30% of every epoch) + "field" augmentation. The checkpoint is chosen on the
+# mean of PlantVillage val and PlantDoc field val accuracy. PlantDoc test stays held out.
+seed: 42
+data:
+  plantvillage_dir: data/plantvillage
+  plantdoc_dir: data/plantdoc
+  field_dir: data/plantdoc_field
+  field_fraction: 0.3
+  image_size: 224
+  batch_size: 64
+  num_workers: 4
+  augment: field
+model:
+  name: resnet18
+  pretrained: true
+  num_classes: 38
+train:
+  epochs: 8
+  lr: 0.0003
+  weight_decay: 0.0001
+  scheduler: cosine
+  label_smoothing: 0.0
+  device: auto
+  select_on: mean_val
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: plant-disease
+output_dir: artifacts/pv_plus_field
