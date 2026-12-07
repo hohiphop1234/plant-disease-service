@@ -95,6 +95,21 @@ flowchart TB
 
 The few field photos that pass are right 64% of the time vs 13% for those flagged.
 
+**Training with field photos** (week 13, [reports/week13](reports/week13/results.md)). Same
+236 PlantDoc test photos; 11 byte-identical copies of them were removed from the training data:
+
+| Model | PV test acc | PlantDoc test acc | PlantDoc macro-F1 |
+|---|---|---|---|
+| Baseline (PlantVillage only) | 99.87% | 19.5% | 0.141 |
+| + field-style augmentation | 99.71% | 20.8% | 0.147 |
+| **+ ~2,000 labelled PlantDoc field photos** | 99.03% | **64.8%** | **0.594** |
+
+Augmentation alone does nothing; real field photos do. With the OOD head refitted on both
+domains, the service answers 98% of field photos and is right on 63% of them, where the deployed
+week-8 model said "uncertain" to 99%. The price: non-leaf rejection drops from 100% to 85-92% (a
+threshold loose enough for varied field photos lets some junk through). The Space still runs
+the week-8 model.
+
 **Serving** ([week 5](reports/week5/results.md), [week 9](reports/week9/results.md), [week 11](reports/week11/results.md)):
 
 | | |
@@ -164,7 +179,8 @@ python -m scripts.ood_week8 --pd-dirs <PlantDoc train> <PlantDoc test>   # OOD m
 ```
 
 Kaggle one-liners (clone + run): `scripts/kaggle_run.sh` (training, GPU), `kaggle_week3.sh`
-(ONNX/INT8 benchmark, CPU), `kaggle_week7.sh` (OOD comparison), `kaggle_week8.sh` (deployed OOD model).
+(ONNX/INT8 benchmark, CPU), `kaggle_week7.sh` (OOD comparison), `kaggle_week8.sh` (deployed OOD model),
+`kaggle_week13.sh` (training with PlantDoc field photos + rebuilt OOD model).
 Data layout: `data/plantvillage/{train,val,test}/<class>/`, PlantDoc names mapped by
 `configs/plantdoc_to_plantvillage.yaml`.
 
@@ -180,8 +196,9 @@ Data layout: `data/plantvillage/{train,val,test}/<class>/`, PlantDoc names mappe
 
 - **The model itself does not generalise to the field.** The OOD check makes the service honest,
   not accurate: almost every field photo is answered `uncertain`, including some it labels
-  correctly. Next step: train with field-style data (PlantDoc train, background/lighting
-  augmentation, segmentation of the leaf) and re-measure.
+  correctly. Week 13 shows the way out: adding ~2,000 labelled field photos lifts field accuracy
+  from 19.5% to 64.8% (augmentation alone does not). 65% is still not good enough to act on;
+  more field data, a per-domain threshold and a confidence floor are the next steps.
 - **What the detector learns is partly "lab photo vs field photo".** It separates the datasets
   almost perfectly but that does not prove it can rank easy vs hard field photos; evaluate on
   a labelled field set where the classifier is often right.

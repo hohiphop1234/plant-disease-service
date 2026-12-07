@@ -1,0 +1,30 @@
+{
+  "source": "Kaggle notebook1b73c2c309 version 2, outputs/results.json (key values transcribed)",
+  "commit": "19602a4",
+  "data": {"plantdoc_field_train": 1980, "plantdoc_field_val": 350, "dropped_in_test": 11,
+           "dropped_duplicate": 1, "plantdoc_test": 236, "pv_test": 5459},
+  "classifier_pytorch": {
+    "baseline_week2": {"pv_test_acc": 0.9987, "pd_test_acc": 0.1949, "pd_test_macro_f1": 0.1407},
+    "aug_only": {"best_epoch": 8, "pv_test_acc": 0.9971, "pd_test_acc": 0.2076, "pd_test_macro_f1": 0.1469},
+    "pv_plus_field": {"best_epoch": 7, "pv_test_acc": 0.9903, "pd_test_acc": 0.6483, "pd_test_macro_f1": 0.5941}
+  },
+  "deployed_int8": {
+    "week8_model": {"threshold": -1027.044, "pv_test_accept": 0.9551, "pd_test_accept": 0.0085,
+                    "synthetic_reject": 1.0, "cifar10_reject": 1.0, "synthetic_auroc": 0.9974,
+                    "cifar10_auroc": 0.9891, "pd_test_acc_all": 0.1864, "pd_test_accepted_and_right": 0.0085},
+    "field_model": {
+      "MSP": {"pv_test_accept": 0.9985, "pd_test_accept": 0.9534, "synthetic_reject": 0.57,
+              "cifar10_reject": 0.3795, "synthetic_auroc": 0.9918, "cifar10_auroc": 0.9855,
+              "pd_test_acc_all": 0.6314, "pd_test_acc_accepted": 0.6578, "pd_test_accepted_and_right": 0.6271},
+      "Energy": {"pv_test_accept": 0.999, "pd_test_accept": 0.941, "synthetic_reject": 0.55,
+                 "cifar10_reject": 0.54},
+      "Mahalanobis-L2": {"threshold": -2342.314, "threshold_pv_val": -813.268, "threshold_field_val": -2342.314,
+                         "pv_test_accept": 0.9998, "pd_test_accept": 0.9831, "synthetic_reject": 0.85,
+                         "cifar10_reject": 0.9235, "synthetic_auroc": 0.9995, "cifar10_auroc": 0.9998,
+                         "pv_test_acc_all": 0.9879, "pd_test_acc_all": 0.6314, "pd_test_acc_accepted": 0.6379,
+                         "pd_test_acc_rejected": 0.25, "pd_test_accepted_and_right": 0.6271}
+    },
+    "deployed_threshold_file": {"method": "mahalanobis_l2", "threshold": -2342.314453125, "tpr_target": 0.95,
+                                "val_accept": 1.0, "field_val_accept": 0.9514, "model_sha256": "bda478a614d5ed35"}
+  }
+}
