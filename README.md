@@ -83,7 +83,7 @@ flowchart TB
 | Mahalanobis (features) | 0.9963 | 0.97% |
 | **Mahalanobis (L2-normalised features)** | **0.9988** | **0.43%** |
 
-**Deployed detector** (INT8 model, threshold chosen on PlantVillage *val* for 95% acceptance,
+**Week-8 detector** (INT8 model, deployed until week 13, threshold chosen on PlantVillage *val* for 95% acceptance,
 [reports/week8](reports/week8/results.md)):
 
 | Held-out set | Answered `uncertain` |
@@ -107,8 +107,8 @@ The few field photos that pass are right 64% of the time vs 13% for those flagge
 Augmentation alone does nothing; real field photos do. With the OOD head refitted on both
 domains, the service answers 98% of field photos and is right on 63% of them, where the deployed
 week-8 model said "uncertain" to 99%. The price: non-leaf rejection drops from 100% to 85-92% (a
-threshold loose enough for varied field photos lets some junk through). The Space still runs
-the week-8 model.
+threshold loose enough for varied field photos lets some junk through). Since 2026-12-08 the Space
+runs this week-13 model (version `0.4.0-int8-ood-field`, sha256 `bda478a614d5ed35`).
 
 **Serving** ([week 5](reports/week5/results.md), [week 9](reports/week9/results.md), [week 11](reports/week11/results.md)):
 

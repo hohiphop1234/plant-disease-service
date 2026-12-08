@@ -90,6 +90,9 @@ The deployed threshold is `-2342.3` (the week-8 threshold was `-1027.0`).
 
 - These numbers come from one seed and a 236-image field test set, so treat about ±5 points as noise.
 - PlantDoc train and test come from the same web-scraped collection. Real farmer photos may differ again.
-- The Space still serves the week-8 model. Switching it is a product decision: honest but almost
-  never answers on field photos (week 8), or answers field photos and is right about 2 times in 3
-  (week 13).
+- Deployed to the Space on 2026-12-08 (`0.4.0-int8-ood-field`). The trade-off chosen: answer
+  field photos and be right about 2 times in 3, instead of almost never answering (week 8).
+  Smoke test on the live Space: a PlantVillage and a PlantDoc late-blight photo were answered
+  correctly; random noise and a plain blue image were `uncertain`; the synthetic drawn leaf from
+  the load test was *accepted* (score -2197 vs threshold -2342), one of the junk inputs the looser
+  threshold lets through.
