@@ -11,7 +11,7 @@ pinned: false
 short_description: Leaf disease classifier that says uncertain on odd photos
 ---
 
-ResNet18 (INT8 ONNX) trained on PlantVillage, with a Mahalanobis out-of-distribution check:
+ResNet18 (INT8 ONNX) trained on PlantVillage plus PlantDoc field photos, with a Mahalanobis out-of-distribution check:
 photos that do not look like the training data get `status: "uncertain"` instead of a guess.
 
 - UI: `/` · REST: `POST /api/predict` (multipart `file`) · docs: `/api/docs` · metrics: `/api/metrics`

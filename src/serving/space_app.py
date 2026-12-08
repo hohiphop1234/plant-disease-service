@@ -12,11 +12,12 @@ from src.serving.app import create_app
 
 INTRO = """# Plant disease classifier, with an "I'm not sure" answer
 
-Upload a photo of a single leaf. The model (ResNet18, INT8 ONNX) was trained on **PlantVillage**:
-lab photos of one leaf on a plain background, 38 classes, 99.9% accuracy on that kind of photo.
-On real field photos (PlantDoc) the same model is right only ~13-20% of the time, so the
-service also checks whether your photo looks like its training data. If it does not, it says
-**uncertain** instead of guessing.
+Upload a photo of a single leaf. The model (ResNet18, INT8 ONNX) was trained on **PlantVillage**
+(lab photos of one leaf on a plain background, 38 classes, 99% accuracy on that kind of photo) plus
+~2,000 real field photos from **PlantDoc**. On held-out field photos it is right about 63% of the
+time, so treat its answer on a field photo as a hint, not a diagnosis. The service also checks
+whether your photo looks like a leaf it has learned from; if it does not (another plant, not a
+leaf, a drawing), it says **uncertain** instead of guessing.
 
 No images or filenames are stored; only the prediction, scores and latency are logged.
 """
@@ -44,7 +45,8 @@ def build_demo(app) -> gr.Blocks:
                   f"({info.ood_method}) · request `{request_id}`" if thr is not None else "")
         if result.status == "uncertain":
             msg = ("### Uncertain: this photo does not look like the training data\n"
-                   "It is probably a field photo, a different plant, or not a leaf. The model's "
+                   "It is probably a different plant, not a leaf, or a very unusual photo. "
+                   "The model's "
                    f"best guess ({pretty(result.label)}) should **not** be trusted.\n\n{detail}")
         else:
             msg = (f"### {pretty(result.label)} ({result.confidence:.0%})\n"

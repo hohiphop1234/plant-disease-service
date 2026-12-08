@@ -1,8 +1,8 @@
 # Paths can be overridden with MODEL_PATH / LABELS_PATH / OOD_THRESHOLD_PATH env vars.
-# model_ood.int8.onnx = classifier + Mahalanobis OOD head (scripts/ood_week8.py), INT8 convs.
+# model_ood.int8.onnx = classifier + Mahalanobis OOD head (scripts/ood_week8.py; week 13: scripts/field_week13.py), INT8 convs.
 model_path: model_ood.int8.onnx
 labels_path: labels.json        # 38 PlantVillage classes, ImageFolder order
-model_version: "0.3.0-int8-ood"
+model_version: "0.4.0-int8-ood-field"
 image_size: 224
 max_upload_bytes: 5242880   # 5 MB
 max_image_pixels: 40000000  # reject decompression bombs (~40 MP)
